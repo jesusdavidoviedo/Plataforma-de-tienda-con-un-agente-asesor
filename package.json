@@ -1,0 +1,15 @@
+{
+  "name": "vestidor-prototipo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prototipo de tienda de ropa con asesor de estilo y reserva en el local",
+  "scripts": {
+    "start": "http-server . -p 8080 -c-1",
+    "test": "node pruebas/todas.js"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "playwright": "^1.56.0",
+    "qrcode-generator": "1.4.4"
+  }
+}

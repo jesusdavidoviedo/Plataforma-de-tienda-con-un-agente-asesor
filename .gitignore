@@ -1,0 +1,4 @@
+node_modules/
+pruebas/salida/
+.env
+.DS_Store

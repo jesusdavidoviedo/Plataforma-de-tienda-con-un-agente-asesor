@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Vestidor tienda de ropa</title>
+<meta name="claude:search" content="Prototipo de tienda de ropa en línea para hombres, mujeres, niñas y niños. Un asesor conversa, toma medidas, estilo y presupuesto, y arma outfits en un board o sobre un avatar, también a partir de fotos de inspiración. Con una cuenta de prueba guarda compras, da descuentos y recomienda prendas. La persona los agrega a la bolsa, pide envío o reserva para probarse en el local con un código QR, y el personal prepara la ropa en un locker. Prendas ilustradas, celeste y vino.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<header><a class="logo" href="#tienda">Vestidor</a>
+<nav aria-label="Principal"><a href="#tienda">Tienda</a><a href="#parati">Para ti</a><a href="#asesor">Asesor</a><a href="#bolsa">Bolsa <b id="nb"></b></a><a href="#reserva">Mis reservas</a><a href="#local" class="loc">Vista del local</a></nav><a id="acc" href="#cuenta">Entrar</a></header>
+<main id="vista"></main>
+<footer class="band"><p><b>Vestidor</b> es un nombre provisional. Prendas, precios, existencias y reservas son de ejemplo. No se cobra ni se envía nada.</p><button id="reinicio" data-a="reiniciar" class="lnk">Reiniciar la demostración</button></footer>
+<dialog id="dlg" aria-label="Detalle"></dialog>
+<div id="aviso" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="catalogo.js"></script><script src="datos.js"></script><script src="dibujo.js"></script><script src="fotos.js"></script><script src="asesor.js"></script><script src="cuenta.js"></script><script src="app.js"></script>
+</body></html>

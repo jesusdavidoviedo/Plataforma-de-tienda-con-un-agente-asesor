@@ -1,0 +1,5 @@
+const RUTA=require('path').resolve(__dirname,'..');require('fs').mkdirSync(RUTA+'/pruebas/salida',{recursive:true});
+const {chromium}=require(process.env.PW||'playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1100,height:800}});await p.route(/^https/,r=>r.abort());await p.addInitScript(()=>{window.Q=[];window.claude={use:async n=>n==='sample'?{json:async q=>{Q.push(q);return Q.length===1?{fuera_de_tema:true,respuesta:'unos $95'}:{respuesta:'Va.',perfil:{},outfits:null}}}:null}});
+await p.goto(`file://${RUTA}/index.html#asesor`);await p.waitForTimeout(200);const a=await p.evaluate(()=>JSON.stringify([S.perfil,S.looks]));
+await p.check('.aterm input');await p.click('[data-a=aceptar]');for(const t of ['cuantos dolares con 50000 colones?','quiero una camisa']){await p.fill('#c-t',t);await p.click('#env');await p.waitForTimeout(200);console.log(await p.textContent('.msgs p:last-child'))}
+console.log('looks y perfil intactos',a===await p.evaluate(()=>JSON.stringify([S.perfil,S.looks])),'| pregunta ajena reenviada:',(await p.evaluate(()=>Q[1])).includes('cuantos dolares'));await b.close()})()

@@ -1,0 +1,24 @@
+const RUTA=require('path').resolve(__dirname,'..');require('fs').mkdirSync(RUTA+'/pruebas/salida',{recursive:true});
+const {chromium}=require(process.env.PW||'playwright');const http=require('http'),fs=require('fs');
+const S=http.createServer((q,r)=>{const p=q.url.split('?')[0];if(p.startsWith('/_blob/')){r.setHeader('content-type','image/jpeg');return r.end(fs.readFileSync(`${RUTA}/pruebas/salida/ins.jpg`))}try{r.setHeader('content-type',{js:'text/javascript',css:'text/css',html:'text/html'}[p.split('.').pop()]);r.end(fs.readFileSync(`${RUTA}`+p))}catch{r.statusCode=404;r.end()}}).listen(8123);
+const mock=()=>{const K='mockdb',get=()=>JSON.parse(localStorage[K]||'{}'),L=[];const put=o=>{localStorage[K]=JSON.stringify(o);L.forEach(f=>f())};
+ const snap=()=>({docs:Object.entries(get()).map(([id,d])=>({id,data:()=>Object.freeze(d)})),metadata:{fromCache:false}});
+ const doc=id=>{id=id||'d'+Math.random().toString(36).slice(2);return{id,set:async d=>put({...get(),[id]:d}),update:async d=>{const o=get();if(!o[id])throw{code:'invalid_argument'};put({...o,[id]:{...o[id],...d}})},delete:async()=>{const o=get();delete o[id];put(o)}}};
+ window.LOG=[];const sample=Object.assign(()=>{},{limits:async()=>({images:{maxCount:5}}),json:async(q,o)=>{LOG.push({q,n:(o.images||[]).length,t:o.images?.[0]?.type,size:o.images?.[0]?.size});await new Promise(r=>setTimeout(r,150));
+  return q.startsWith('La imagen')?{categoria:window.CAT0||'ok',hay_ropa:true,resumen:'Look urbano con capa abierta.',prendas:['chaqueta de mezclilla <b>','camiseta blanca'],colores:['azul','blanco'],estilo:'urbano'}:{respuesta:'Tomé de tu foto la chaqueta.',perfil:{},regla:'x',outfits:[{nombre:'Como tu foto',estilo:'Urbano',por_que:'La mezclilla abierta viene de tu foto.',prendas:['h09','h01','h14','h16']}]}}});
+ window.claude={use:async n=>({sample,user:{id:async()=>'u1'},assets:{upload:async b=>{LOG.push({up:b.type,s:b.size});return{id:'a'+Math.random().toString(36).slice(2)}},delete:async i=>LOG.push({del:i})},db:{collection:p=>{if(p.split('/').length%2===0)throw TypeError(p);if(p.includes('/lists/'))return{doc:()=>({set:async()=>{},delete:async()=>{}}),onSnapshot:f=>setTimeout(()=>f({docs:[],metadata:{fromCache:false}}),20)};return{doc,onSnapshot:f=>{L.push(()=>f(snap()));setTimeout(()=>f(snap()),20)}}}}}[n]||null)}};
+(async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:1280,height:900}});await c.route(/^https/,r=>r.abort());
+// foto de inspiración de prueba, dibujada
+let p=await c.newPage();await p.goto(`file://${RUTA}/pruebas/recursos/hoja.html`);await p.setViewportSize({width:1400,height:1500});await p.screenshot({path:`${RUTA}/pruebas/salida/ins.jpg`,type:'jpeg',clip:{x:10,y:1090,width:180,height:415}});await p.close();
+fs.writeFileSync(`${RUTA}/pruebas/salida/mala.heic`,'no es imagen');
+await c.addInitScript(mock);p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://localhost:8123/index.html#asesor');await p.waitForTimeout(200);await p.check('.aterm input');await p.click('[data-a=aceptar]');await p.waitForTimeout(80);await p.screenshot({path:`${RUTA}/pruebas/salida/f1.png`});
+await p.setInputFiles('#i-fotos',[`${RUTA}/pruebas/salida/ins.jpg`,`${RUTA}/pruebas/salida/mala.heic`]);await p.waitForTimeout(700);console.log(await p.textContent('.msgs p:last-child'));
+await p.setInputFiles('#c-fotos',`${RUTA}/pruebas/salida/ins.jpg`);await p.waitForTimeout(600);
+await p.click('[data-a=foto]');await p.fill('#n-foto','los colores');await p.click('#u-foto');await p.click('#u-foto');await p.waitForTimeout(100);await p.screenshot({path:`${RUTA}/pruebas/salida/f2.png`});await p.click('dialog [data-a=cerrar]');
+await p.reload();await p.waitForTimeout(300);console.log('tras recargar',await p.locator('button.ft').count());
+await p.click('[data-a=inspira]');await p.waitForTimeout(500);const q=await p.evaluate(()=>LOG.at(-1));console.log('todas',await p.evaluate(()=>LOG.filter(x=>x.q).map(x=>[x.n,x.t,x.size,(x.q.match(/adjuntas/)||[''])[0],(x.q.match(/problemas[^]{0,160}/)||[''])[0]])));console.log('imagenes',q.n,q.t,q.size,q.q.match(/FOTOS DE INSP[\s\S]*?CONVERS/)[0]);
+await p.fill('#c-t','y sin gorra');await p.click('#env');await p.waitForTimeout(400);console.log('turno siguiente, imagenes',await p.evaluate(()=>LOG.at(-1).n));
+await p.screenshot({path:`${RUTA}/pruebas/salida/f3.png`});
+await p.click('[data-a=foto]');await p.click('[data-a=borrarfoto]');await p.click('[data-a=borrarfoto]');await p.waitForTimeout(200);console.log('quedan',await p.locator('button.ft').count(),JSON.stringify(await p.evaluate(()=>LOG.at(-1))));
+await p.setViewportSize({width:375,height:800});console.log('desborde',await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth));await p.screenshot({path:`${RUTA}/pruebas/salida/f4.png`,fullPage:true});
+await b.close();S.close()})()
